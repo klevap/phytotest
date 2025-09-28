@@ -131,8 +131,8 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
 
-    const supabaseUrl = 'YOUR_SUPABASE_URL'
-    const supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY'
+    const supabaseUrl = 'https://sleymodzvibtzhrhfpsk.supabase.co' // Замените на ваш URL
+    const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsZXltb2R6dmlidHpocmhmcHNrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwMTY0NjIsImV4cCI6MjA3NDU5MjQ2Mn0.ZUO6Ow8fTmAzrHFw8aeutbR3I0f3VHlGUgqbwsRXpvg' // Замените на ваш ключ
     const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
     const message = document.getElementById('message')
