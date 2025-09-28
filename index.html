@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Система тестирования</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+      text-align: center;
+      font-size: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error {
+      background: #fee;
+      color: #c33;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .success {
+      background: #efe;
+      color: #3c3;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .loading {
+      text-align: center;
+      color: #666;
+    }
+
+    .loading::after {
+      content: '...';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: ''; }
+      40% { content: '.'; }
+      60% { content: '..'; }
+      80%, 100% { content: '...'; }
+    }
+
+    .divider {
+      margin: 30px 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #e0e0e0;
+    }
+
+    .divider span {
+      background: white;
+      padding: 0 15px;
+      position: relative;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .link {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 Система тестирования</h1>
+    
+    <div id="authContainer">
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="student@example.com" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+        
+        <button id="loginBtn">Войти</button>
+        
+        <div class="divider">
+          <span>или</span>
+        </div>
+        
+        <button id="showRegisterBtn" style="background: #fff; color: #667eea; border: 2px solid #667eea;">
+          Создать аккаунт
+        </button>
+      </div>
+
+      <!-- Register Form (hidden by default) -->
+      <div id="registerForm" style="display: none;">
+        <div class="form-group">
+          <label for="regFullName">ФИО</label>
+          <input type="text" id="regFullName" placeholder="Иванов Иван Иванович" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" placeholder="student@example.com" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="regPassword">Пароль</label>
+          <input type="password" id="regPassword" placeholder="Минимум 6 символов" required>
+        </div>
+        
+        <button id="registerBtn">Зарегистрироваться</button>
+        
+        <div class="divider">
+          <span>или</span>
+        </div>
+        
+        <button id="showLoginBtn" style="background: #fff; color: #667eea; border: 2px solid #667eea;">
+          Уже есть аккаунт
+        </button>
+      </div>
+    </div>
+
+    <!-- Test Selection (hidden until logged in) -->
+    <div id="testContainer" style="display: none;">
+      <h2 style="margin-bottom: 20px;">Доступные тесты</h2>
+      <div id="testList"></div>
+      <button id="logoutBtn" style="background: #ff4444; margin-top: 20px;">Выйти</button>
+    </div>
+
+    <div id="message"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+    // Initialize Supabase
+    const supabaseUrl = 'YOUR_SUPABASE_URL' // Замените на ваш URL
+    const supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY' // Замените на ваш ключ
+    const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+    // Elements
+    const authContainer = document.getElementById('authContainer')
+    const loginForm = document.getElementById('loginForm')
+    const registerForm = document.getElementById('registerForm')
+    const testContainer = document.getElementById('testContainer')
+    const message = document.getElementById('message')
+
+    // Show message
+    function showMessage(text, type = 'error') {
+      message.className = type
+      message.textContent = text
+      message.style.display = 'block'
+      setTimeout(() => {
+        message.style.display = 'none'
+      }, 5000)
+    }
+
+    // Switch forms
+    document.getElementById('showRegisterBtn').addEventListener('click', () => {
+      loginForm.style.display = 'none'
+      registerForm.style.display = 'block'
+    })
+
+    document.getElementById('showLoginBtn').addEventListener('click', () => {
+      registerForm.style.display = 'none'
+      loginForm.style.display = 'block'
+    })
+
+    // Login
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value
+      const password = document.getElementById('password').value
+
+      if (!email || !password) {
+        showMessage('Заполните все поля')
+        return
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      })
+
+      if (error) {
+        showMessage(error.message)
+      } else {
+        showMessage('Успешный вход!', 'success')
+        checkAuth()
+      }
+    })
+
+    // Register
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const fullName = document.getElementById('regFullName').value
+      const email = document.getElementById('regEmail').value
+      const password = document.getElementById('regPassword').value
+
+      if (!fullName || !email || !password) {
+        showMessage('Заполните все поля')
+        return
+      }
+
+      if (password.length < 6) {
+        showMessage('Пароль должен быть минимум 6 символов')
+        return
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName
+          }
+        }
+      })
+
+      if (error) {
+        showMessage(error.message)
+      } else {
+        showMessage('Регистрация успешна! Проверьте email для подтверждения.', 'success')
+        registerForm.style.display = 'none'
+        loginForm.style.display = 'block'
+      }
+    })
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabase.auth.signOut()
+      checkAuth()
+    })
+
+    // Load tests
+    async function loadTests() {
+      const { data: tests, error } = await supabase
+        .from('tests')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        showMessage('Ошибка загрузки тестов: ' + error.message)
+        return
+      }
+
+      const testList = document.getElementById('testList')
+      testList.innerHTML = ''
+
+      if (tests.length === 0) {
+        testList.innerHTML = '<p style="color: #999;">Нет доступных тестов</p>'
+        return
+      }
+
+      tests.forEach(test => {
+        const testCard = document.createElement('div')
+        testCard.style.cssText = `
+          border: 2px solid #e0e0e0;
+          border-radius: 10px;
+          padding: 15px;
+          margin-bottom: 15px;
+          cursor: pointer;
+          transition: all 0.3s;
+        `
+        testCard.innerHTML = `
+          <h3 style="margin-bottom: 5px;">${test.title}</h3>
+          <p style="color: #666; font-size: 14px;">${test.description || 'Нет описания'}</p>
+          ${test.time_limit_minutes ? `<p style="color: #999; font-size: 12px;">⏱ Ограничение: ${test.time_limit_minutes} мин</p>` : ''}
+        `
+        testCard.addEventListener('click', () => {
+          if (confirm(`Начать тест "${test.title}"?`)) {
+            startTest(test.id)
+          }
+        })
+        testCard.addEventListener('mouseenter', () => {
+          testCard.style.borderColor = '#667eea'
+          testCard.style.transform = 'translateY(-2px)'
+          testCard.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)'
+        })
+        testCard.addEventListener('mouseleave', () => {
+          testCard.style.borderColor = '#e0e0e0'
+          testCard.style.transform = 'translateY(0)'
+          testCard.style.boxShadow = 'none'
+        })
+        testList.appendChild(testCard)
+      })
+    }
+
+    // Start test
+    async function startTest(testId) {
+      const { data, error } = await supabase.functions.invoke('start-test', {
+        body: { testId }
+      })
+
+      if (error) {
+        showMessage('Ошибка начала теста: ' + error.message)
+        return
+      }
+
+      // Save session ID and redirect to test page
+      localStorage.setItem('currentSessionId', data.sessionId)
+      window.location.href = 'test.html'
+    }
+
+    // Check authentication
+    async function checkAuth() {
+      const { data: { user } } = await supabase.auth.getUser()
+      
+      if (user) {
+        authContainer.style.display = 'none'
+        testContainer.style.display = 'block'
+        loadTests()
+      } else {
+        authContainer.style.display = 'block'
+        testContainer.style.display = 'none'
+      }
+    }
+
+    // Initial check
+    checkAuth()
+  </script>
+</body>
+</html>

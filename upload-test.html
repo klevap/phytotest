@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Загрузка теста</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    textarea {
+      min-height: 200px;
+      resize: vertical;
+      font-family: monospace;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .message {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📤 Загрузка теста</h1>
+    
+    <div id="message" class="message"></div>
+    
+    <div class="form-group">
+      <label for="testTitle">Название теста</label>
+      <input type="text" id="testTitle" placeholder="Например: Тест по математике" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="testDescription">Описание (опционально)</label>
+      <input type="text" id="testDescription" placeholder="Краткое описание теста">
+    </div>
+    
+    <div class="form-group">
+      <label for="maxAttempts">Максимум попыток</label>
+      <input type="number" id="maxAttempts" value="1" min="1" max="10">
+    </div>
+    
+    <div class="form-group">
+      <label for="timeLimit">Ограничение времени (минуты, 0 = без ограничения)</label>
+      <input type="number" id="timeLimit" value="0" min="0" max="180">
+    </div>
+    
+    <div class="form-group">
+      <label for="testContent">JSON с вопросами теста</label>
+      <textarea id="testContent" placeholder='{"questions": [...]}'></textarea>
+    </div>
+    
+    <button id="uploadBtn">Загрузить тест</button>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+    const supabaseUrl = 'YOUR_SUPABASE_URL'
+    const supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY'
+    const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+    const message = document.getElementById('message')
+
+    function showMessage(text, type) {
+      message.textContent = text
+      message.className = `message ${type}`
+      message.style.display = 'block'
+      
+      if (type === 'success') {
+        setTimeout(() => {
+          message.style.display = 'none'
+        }, 3000)
+      }
+    }
+
+    // Check teacher access
+    async function checkTeacherAccess() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        showMessage('Требуется авторизация', 'error')
+        setTimeout(() => {
+          window.location.href = 'index.html'
+        }, 2000)
+        return false
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+
+      if (!profile || !['teacher', 'admin'].includes(profile.role)) {
+        showMessage('Доступ запрещен. Только для преподавателей.', 'error')
+        setTimeout(() => {
+          window.location.href = 'index.html'
+        }, 2000)
+        return false
+      }
+
+      return true
+    }
+
+    document.getElementById('uploadBtn').addEventListener('click', async () => {
+      const title = document.getElementById('testTitle').value.trim()
+      const description = document.getElementById('testDescription').value.trim()
+      const maxAttempts = parseInt(document.getElementById('maxAttempts').value)
+      const timeLimit = parseInt(document.getElementById('timeLimit').value)
+      const contentStr = document.getElementById('testContent').value.trim()
+
+      if (!title) {
+        showMessage('Введите название теста', 'error')
+        return
+      }
+
+      if (!contentStr) {
+        showMessage('Введите JSON с вопросами', 'error')
+        return
+      }
+
+      let content
+      try {
+        content = JSON.parse(contentStr)
+        if (!content.questions || !Array.isArray(content.questions)) {
+          throw new Error('JSON должен содержать массив questions')
+        }
+      } catch (e) {
+        showMessage('Ошибка в JSON: ' + e.message, 'error')
+        return
+      }
+
+      // Upload test
+      const { data, error } = await supabase
+        .from('tests')
+        .insert({
+          title,
+          description,
+          content,
+          max_attempts: maxAttempts,
+          time_limit_minutes: timeLimit || null
+        })
+        .select()
+
+      if (error) {
+        showMessage('Ошибка загрузки: ' + error.message, 'error')
+      } else {
+        showMessage('Тест успешно загружен!', 'success')
+        
+        // Clear form
+        document.getElementById('testTitle').value = ''
+        document.getElementById('testDescription').value = ''
+        document.getElementById('testContent').value = ''
+        document.getElementById('maxAttempts').value = '1'
+        document.getElementById('timeLimit').value = '0'
+      }
+    })
+
+    // Initialize
+    checkTeacherAccess()
+  </script>
+</body>
+</html>

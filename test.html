@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Прохождение теста</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    textarea {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+      padding-bottom: 100px;
+    }
+
+    .header {
+      background: white;
+      border-radius: 15px;
+      padding: 20px 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 20px;
+      z-index: 100;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      color: #2c3e50;
+    }
+
+    .timer {
+      font-size: 20px;
+      font-weight: bold;
+      color: #e74c3c;
+      padding: 10px 20px;
+      background: #fee;
+      border-radius: 10px;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .question-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #ecf0f1;
+    }
+
+    .question-number {
+      font-size: 18px;
+      font-weight: bold;
+      color: #3498db;
+    }
+
+    .question-score {
+      font-size: 14px;
+      color: #7f8c8d;
+      background: #ecf0f1;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #34495e;
+      margin-bottom: 20px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border-left: 4px solid #3498db;
+    }
+
+    .answer-area {
+      margin-top: 20px;
+    }
+
+    .answer-label {
+      display: block;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      border: 2px solid #ecf0f1;
+      border-radius: 10px;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color 0.3s;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .fixed-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 1000;
+    }
+
+    .btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      color: white;
+    }
+
+    .security-indicator {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      display: none;
+      z-index: 2000;
+    }
+
+    .security-indicator.warning {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      color: #856404;
+    }
+
+    .security-indicator.danger {
+      background: #f8d7da;
+      border: 2px solid #dc3545;
+      color: #721c24;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 30px;
+      background: #ecf0f1;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .fixed-controls {
+        left: 20px;
+        right: 20px;
+        justify-content: center;
+      }
+
+      .btn {
+        font-size: 14px;
+        padding: 10px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <div id="securityIndicator" class="security-indicator"></div>
+
+  <div class="header">
+    <h1 id="testTitle">Загрузка теста...</h1>
+    <div id="timer" class="timer" style="display: none;">00:00</div>
+  </div>
+
+  <div id="progressContainer" style="display: none;">
+    <div class="progress-bar">
+      <div id="progressFill" class="progress-fill">0%</div>
+    </div>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="fixed-controls">
+    <button id="saveBtn" class="btn btn-primary">💾 Сохранить</button>
+    <button id="submitBtn" class="btn btn-success">✅ Завершить тест</button>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+    // Initialize Supabase
+    const supabaseUrl = 'YOUR_SUPABASE_URL'
+    const supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY'
+    const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+    // State
+    let sessionId = localStorage.getItem('currentSessionId')
+    let testState = null
+    let autoSaveInterval = null
+    let timerInterval = null
+    let timeTracking = {}
+    let lastQuestionId = null
+    let violations = 0
+
+    // Elements
+    const loadingOverlay = document.getElementById('loadingOverlay')
+    const securityIndicator = document.getElementById('securityIndicator')
+    const testTitle = document.getElementById('testTitle')
+    const timer = document.getElementById('timer')
+    const questionsContainer = document.getElementById('questionsContainer')
+    const progressContainer = document.getElementById('progressContainer')
+    const progressFill = document.getElementById('progressFill')
+
+    // Check authentication
+    async function checkAuth() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        alert('Необходима авторизация')
+        window.location.href = 'index.html'
+        return false
+      }
+      return true
+    }
+
+    // Load test state
+    async function loadTestState() {
+      if (!sessionId) {
+        alert('Сессия не найдена')
+        window.location.href = 'index.html'
+        return
+      }
+
+      const { data, error } = await supabase.functions.invoke('get-test-state', {
+        body: { sessionId }
+      })
+
+      if (error) {
+        alert('Ошибка загрузки теста: ' + error.message)
+        window.location.href = 'index.html'
+        return
+      }
+
+      if (data.status !== 'active') {
+        alert('Тест уже завершен')
+        window.location.href = 'index.html'
+        return
+      }
+
+      testState = data
+      violations = data.violations || 0
+
+      // Check fingerprint
+      if (!data.fingerprintMatch) {
+        showSecurityWarning('Обнаружено изменение браузера или устройства')
+      }
+
+      renderTest()
+      startAutoSave()
+      if (data.timeRemaining) {
+        startTimer(data.timeRemaining)
+      }
+    }
+
+    // Render test
+    function renderTest() {
+      testTitle.textContent = testState.testTitle || 'Тест'
+      
+      questionsContainer.innerHTML = ''
+      progressContainer.style.display = 'block'
+
+      const questions = testState.questions || []
+      const answers = testState.answers || {}
+      
+      questions.forEach((question, index) => {
+        const questionCard = document.createElement('div')
+        questionCard.className = 'question-card'
+        questionCard.innerHTML = `
+          <div class="question-header">
+            <span class="question-number">Вопрос ${index + 1}</span>
+            <span class="question-score">Макс. балл: ${question.maxScore}</span>
+          </div>
+          <div class="question-text">${question.text.replace(/\n/g, '<br>')}</div>
+          <div class="answer-area">
+            <label class="answer-label" for="answer-${question.id}">Ваш ответ:</label>
+            <textarea 
+              id="answer-${question.id}" 
+              data-question-id="${question.id}"
+              placeholder="Введите ваш ответ здесь..."
+            >${answers[question.id] || ''}</textarea>
+          </div>
+        `
+        questionsContainer.appendChild(questionCard)
+      })
+
+      // Add event listeners
+      document.querySelectorAll('textarea').forEach(textarea => {
+        textarea.addEventListener('input', handleAnswerChange)
+        textarea.addEventListener('focus', handleQuestionFocus)
+        textarea.addEventListener('blur', handleQuestionBlur)
+      })
+
+      updateProgress()
+      loadingOverlay.style.display = 'none'
+    }
+
+    // Handle answer change
+    function handleAnswerChange(e) {
+      const questionId = e.target.dataset.questionId
+      testState.answers[questionId] = e.target.value
+      updateProgress()
+    }
+
+    // Handle question focus
+    function handleQuestionFocus(e) {
+      const questionId = e.target.dataset.questionId
+      if (lastQuestionId && lastQuestionId !== questionId) {
+        trackTime(lastQuestionId)
+      }
+      lastQuestionId = questionId
+      timeTracking[questionId] = Date.now()
+    }
+
+    // Handle question blur
+    function handleQuestionBlur(e) {
+      const questionId = e.target.dataset.questionId
+      trackTime(questionId)
+    }
+
+    // Track time spent
+    function trackTime(questionId) {
+      if (timeTracking[questionId]) {
+        const timeSpent = Math.floor((Date.now() - timeTracking[questionId]) / 1000)
+        delete timeTracking[questionId]
+        
+        // Save time spent
+        saveAnswer(questionId, testState.answers[questionId] || '', timeSpent)
+      }
+    }
+
+    // Update progress
+    function updateProgress() {
+      const total = testState.questions.length
+      const answered = Object.keys(testState.answers).filter(
+        key => testState.answers[key]?.trim()
+      ).length
+      const percentage = Math.round((answered / total) * 100)
+      
+      progressFill.style.width = `${percentage}%`
+      progressFill.textContent = `${answered}/${total} (${percentage}%)`
+    }
+
+    // Save answer
+    async function saveAnswer(questionId, answer, timeSpent = 0) {
+      await supabase.functions.invoke('save-answer', {
+        body: {
+          sessionId,
+          questionId,
+          answer,
+          timeSpent
+        }
+      })
+    }
+
+    // Auto save
+    function startAutoSave() {
+      autoSaveInterval = setInterval(async () => {
+        for (const questionId in testState.answers) {
+          await saveAnswer(questionId, testState.answers[questionId])
+        }
+      }, 30000) // Every 30 seconds
+    }
+
+    // Timer
+    function startTimer(seconds) {
+      timer.style.display = 'block'
+      
+      timerInterval = setInterval(() => {
+        const minutes = Math.floor(seconds / 60)
+        const secs = seconds % 60
+        timer.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+        
+        if (seconds <= 300) { // 5 minutes warning
+          timer.style.color = '#e74c3c'
+        }
+        
+        if (seconds <= 0) {
+          clearInterval(timerInterval)
+          submitTest()
+        }
+        
+        seconds--
+      }, 1000)
+    }
+
+    // Security monitoring
+    function logSecurityEvent(eventType, eventData = {}) {
+      violations++
+      
+      supabase.functions.invoke('log-security-event', {
+        body: {
+          sessionId,
+          eventType,
+          eventData
+        }
+      })
+
+      if (violations > 5) {
+        showSecurityWarning('Обнаружено подозрительное поведение', 'danger')
+      } else if (violations > 2) {
+        showSecurityWarning('Предупреждение о нарушении', 'warning')
+      }
+    }
+
+    // Show security warning
+    function showSecurityWarning(message, level = 'warning') {
+      securityIndicator.textContent = `⚠️ ${message} (Нарушений: ${violations})`
+      securityIndicator.className = `security-indicator ${level}`
+      securityIndicator.style.display = 'block'
+      
+      setTimeout(() => {
+        securityIndicator.style.display = 'none'
+      }, 5000)
+    }
+
+    // Submit test
+    async function submitTest() {
+      if (!confirm('Вы уверены, что хотите завершить тест?')) return
+      
+      loadingOverlay.style.display = 'flex'
+      
+      // Save final answers
+      for (const questionId in testState.answers) {
+        await saveAnswer(questionId, testState.answers[questionId])
+      }
+      
+      // Submit
+      const { data, error } = await supabase.functions.invoke('submit-test', {
+        body: { sessionId }
+      })
+      
+      if (error) {
+        alert('Ошибка отправки: ' + error.message)
+        loadingOverlay.style.display = 'none'
+        return
+      }
+      
+      clearInterval(autoSaveInterval)
+      clearInterval(timerInterval)
+      localStorage.removeItem('currentSessionId')
+      
+      alert(`Тест завершен!\n\nОтвечено вопросов: ${data.answeredQuestions}/${data.totalQuestions}\nПроцент выполнения: ${data.completionRate.toFixed(1)}%`)
+      window.location.href = 'index.html'
+    }
+
+    // Manual save
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      loadingOverlay.style.display = 'flex'
+      
+      for (const questionId in testState.answers) {
+        await saveAnswer(questionId, testState.answers[questionId])
+      }
+      
+      loadingOverlay.style.display = 'none'
+      alert('Ответы сохранены')
+    })
+
+    // Submit button
+    document.getElementById('submitBtn').addEventListener('click', submitTest)
+
+    // Security event handlers
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault()
+        logSecurityEvent('right_click')
+      }
+    })
+
+    document.addEventListener('copy', (e) => {
+      if (e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault()
+        logSecurityEvent('copy_attempt')
+      }
+    })
+
+    document.addEventListener('paste', (e) => {
+      if (e.target.tagName === 'TEXTAREA') {
+        logSecurityEvent('paste_attempt', {
+          questionId: e.target.dataset.questionId
+        })
+      } else {
+        e.preventDefault()
+      }
+    })
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        logSecurityEvent('tab_switch')
+      }
+    })
+
+    window.addEventListener('blur', () => {
+      logSecurityEvent('focus_lost')
+    })
+
+    // Detect dev tools
+    let devtools = { open: false, orientation: null }
+    const threshold = 160
+    setInterval(() => {
+      if (window.outerHeight - window.innerHeight > threshold || 
+          window.outerWidth - window.innerWidth > threshold) {
+        if (!devtools.open) {
+          devtools.open = true
+          logSecurityEvent('dev_tools')
+        }
+      } else {
+        devtools.open = false
+      }
+    }, 500)
+
+    // Prevent text selection
+    document.addEventListener('selectstart', (e) => {
+      if (e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault()
+      }
+    })
+
+    // Initialize
+    async function init() {
+      if (await checkAuth()) {
+        await loadTestState()
+      }
+    }
+
+    init()
+  </script>
+</body>
+</html>
